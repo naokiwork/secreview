@@ -1,0 +1,36 @@
+{
+  "name": "secreview",
+  "version": "1.0.0",
+  "description": "AI-assisted security code review CLI powered by Claude (CWE/OWASP-mapped findings, attack scenarios, fixes)",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/cli.js"
+  },
+  "keywords": [
+    "security",
+    "code-review",
+    "claude",
+    "owasp",
+    "cwe",
+    "sast",
+    "cli"
+  ],
+  "author": "Naoki Onda",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "secreview": "dist/cli.js"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naokiwork/secreview.git"
+  }
+}
