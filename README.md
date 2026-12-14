@@ -80,7 +80,7 @@ node dist/cli.js <path> [options]
 
 ## How it works
 
-1. `collect.ts` walks the folder and picks source files.
+1. `collect.ts` picks source files: in a git repo, only files git considers part of the project (respects `.gitignore`).
 2. Each file is sent with line numbers, so Claude can cite exact lines.
 3. `review.ts` runs Claude Code in non-interactive mode (`claude -p`) with:
    - a security-reviewer system prompt,
@@ -139,11 +139,27 @@ The re-scan reported 3 low findings, and I checked each by hand. All three are r
 
 Lesson: running the tool again after fixing is worth it. It caught gaps in my own fix.
 
+**Round 3** ([naokiwork/training_app#52](https://github.com/naokiwork/training_app/pull/52)): I finished the backup validation
+(ranges shared with the log forms, real dates, unique ids, references, known `meta` keys, course data).
+Re-scanning that PR found **a bug in my new code**: `meta` validators were looked up on a plain object, so a key
+like `"constructor"` found an inherited function that accepted any value (prototype-key bypass, CWE-1321).
+I reproduced it, fixed it with a `Map`, and confirmed in the browser that `constructor`, `toString`,
+`hasOwnProperty` and `__proto__` are now rejected.
+Final scan ([report](examples/training_app-final-report.md)): only the known `'unsafe-inline'` item is left.
+
+### A false positive, and the fix in secreview
+
+One re-scan reported a "hardcoded secret" in `.open-next/`, the Cloudflare build output from my local test build.
+That folder is in `.gitignore` and not part of the repo, so these were **false positives caused by secreview**,
+which scanned every file on disk. secreview now asks git which files belong to the project
+(`git ls-files --cached --others --exclude-standard`), so ignored build output is skipped.
+Outside a git repo it skips common build folders (`.open-next`, `.vercel`, `.wrangler`, ...).
+
 ## Roadmap
 
 - [x] Test on my own apps
 - [x] Fix the training_app findings: [naokiwork/training_app#50](https://github.com/naokiwork/training_app/pull/50)
-- [ ] Finish the backup validation (ranges, date format, `meta`, clear course stores)
+- [x] Finish the backup validation: [naokiwork/training_app#52](https://github.com/naokiwork/training_app/pull/52)
 - [ ] Test on vulnerable code without hint comments
 - [ ] Automatic scoring against `EXPECTED.md`
 - [ ] Compare with Semgrep (rule-based) results
